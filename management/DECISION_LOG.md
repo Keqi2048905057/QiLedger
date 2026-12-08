@@ -26,6 +26,8 @@
 
 ## 二、用户推荐决策 D-01 ~ D-11（本轮正式登记）
 
+> **2026-12-08 最终验收复核**：发起人已对 D-01～D-11 逐项复核。**D-03 暂缓**（保留为 PHASE-06 硬门禁），其余 10 项确认。逐项状态见 §四.1。
+
 | ID | 日期 | 决策人 | 主题 | 结论（可执行） | 影响的文档/阶段 | 备注 |
 | --- | --- | --- | --- | --- | --- | --- |
 | D-01 | 2026-12-08 | 发起人 | 主数据库 | 选择 **PostgreSQL** 作为主数据库；初期以 **PostgreSQL 16** 为设计基线；部署前仍须验证支持周期、兼容性与运维成本 | ADR-001（→ Accepted）、DATABASE、PHASE-03/18 | 原 OPEN_QUESTIONS Q-01 |
@@ -49,6 +51,37 @@
 | DL-15 | 2026-12-08 | 同上 | 冲突记录同步模型 | `sync_conflicts` 为服务端权威（`sync_model='server_authoritative'`），客户端 `conflicts` 为只读镜像，通过 `change_log`（`entity='conflict'`）下发 | SYNC §6.7、DATABASE §3.10 | 修 B-11 |
 | DL-16 | 2026-12-08 | 同上 | 迁移目录 | 服务端迁移目录唯一为 `backend/alembic/`；删除 v1.0 误建的 `backend/migrations/` | DATABASE §1.3、PHASE-03/13/14 | 修 B-23 |
 | DL-17 | 2026-12-08 | 同上 | Windows 数据路径 | `%LOCALAPPDATA%\Ledger\data\ledger.db`（不用 `%APPDATA%`）；WAL 备份必须用 `VACUUM INTO` | DATABASE §4.10/§7.3 | 修 B-Windows |
+
+## 四、PHASE-00 最终验收决策（发起人书面决定，2026-12-08）
+
+> 依据：用户《PHASE-00-R1 最终验收确认与阶段放行》。本节是 PHASE-00 进入 `COMPLETED` 的唯一授权来源。
+
+| ID | 日期 | 决策人 | 主题 | 结论（可执行） | 影响的文档/阶段 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **DL-18** | 2026-12-08 | 发起人 | PHASE-00 最终验收与阶段放行 | **通过**。PHASE-00 → `COMPLETED`；PHASE-01 保持 `NOT_STARTED`，由发起人另行启动；本轮**不执行** PHASE-01，不编写产品需求、不修改业务代码 | `management/PHASE_STATUS.md`、`management/PHASE00_FINAL_ACCEPTANCE.md` | 用户明确授权写入 COMPLETED |
+| **DL-19** | 2026-12-08 | 发起人 | 账务口径最终确认 | ① INV-08 采用 `NetWorth = SUM(balance_minor) WHERE include_in_net_worth = true`；② 资产正、负债负的统一余额语义；③ MVP 仅 CNY，未授权多币种账户不得进入资产求和；④ 退款计入退款**实际发生月份**；⑤ 退款是原消费分类的**负向支出调整**，不计入普通收入；⑥ 退款必须关联原交易，保留原交易日期，不得自动修改历史月份 | `docs/ACCOUNTING_RULES.md` §0/§1.3/§4/§7.3（新增 R-RF-11/12、INV-08 币种守卫）、PHASE-08/14/17 | 无公式变更；仅将⑤⑥显式成条，并补 `counted` 的 CNY/2 条件 |
+| **DL-20** | 2026-12-08 | 发起人 | F 类追溯与原始报告归档 | 原始 F 类为 **8 项**，R1 登记 6 项。F-01～F-06 按编号直通；F-07/F-08 因原件未归档，保留编号并标记 `UNMAPPED_PENDING_ORIGINAL`，**不得推断、不得伪造、不得用现有条目顶替**。建立 `management/reviews/phase-00/` 归档目录与映射文档；Q-21/Q-22 跟踪，**PHASE-04 启动前**关闭 | `management/reviews/phase-00/`、`management/remediation/C_AND_F_CLASS_TRIAGE.md`、`docs/OPEN_QUESTIONS.md` | 不阻塞 PHASE-01 |
+| **DL-21** | 2026-12-08 | 发起人 | D-03 硬门禁维持 | D-03（Android `applicationId` 与 Windows Publisher Identity）**暂缓**，状态保持 OPEN；**PHASE-06 正式创建工程前必须由发起人给出**，不得虚构域名或发布者标识 | `management/PHASE_STATUS.md`、`docs/OPEN_QUESTIONS.md` Q-08、`prompts/06_PROJECT_SCAFFOLD.md` | 硬门禁不变 |
+
+### 4.1 D-01 ~ D-11 最终验收状态
+
+| 决策 | 最终状态 | 说明 |
+| --- | --- | --- |
+| D-01 PostgreSQL 16 设计基线 | **已确认** | 部署前验证仍由 F-05 / PHASE-18 执行 |
+| D-02 财务关键字段禁止自动 LWW | **已确认** | F 级字段清单见 `docs/SYNC_PROTOCOL.md` §6.2 |
+| D-03 包名与发布者 | **暂缓（OPEN）** | PHASE-06 硬门禁，见 DL-21 |
+| D-04 规则文档单一 + 双端实现 + 共享夹具 | **已确认** | PHASE-08/14/17 |
+| D-05 本地日期锚点 | **已确认** | 历史账单不因时区变化重排 |
+| D-06 数据库加密 P1 + PHASE-09 可行性验证 | **已确认** | F-04 |
+| D-07 加密备份 P1 + MVP 风险提示 | **已确认** | PHASE-16 |
+| D-08 Windows ZIP 首发 / MSIX 后续 | **已确认** | PHASE-18 |
+| D-09 成熟 IANA 时区库 | **已确认** | 依赖审批在 PHASE-06 |
+| D-10 Android 10+ / Win10 22H2+ | **已确认（暂定基线）** | PHASE-06 验证兼容性 |
+| D-11 设备管理不新增阶段 | **已确认** | 07 / 13～15 三层职责 |
+
+> **编号消歧**：`docs/SYNC_PROTOCOL.md` §9「删除传播」使用局部编号 `D-01`～`D-07`（如 D-05 = 恢复规则），与本节全局决策编号**不是同一套**。引用全局决策时必须写「D-03 / Q-08」或「DL-21」，不得只写 `D-03` 以免与同步规则混淆。
+
+> **格式修复（PHASE-01，内容零变更）**：上述消歧说明原被插入在表格中间，导致 D-04～D-11 行脱离表格渲染；现已移至表后（登记 Q-26）。
 
 ## 登记格式
 

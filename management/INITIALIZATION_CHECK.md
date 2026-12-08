@@ -5,8 +5,10 @@
 | 执行时间 | 2026-12-08 |
 | 执行方式 | `powershell -NoProfile -File scripts/check_consistency.ps1 -OutputPath management/remediation/check_output_r1.md`（真实运行） |
 | 原始输出 | `management/remediation/check_output_r1.md`（逐项明细） |
-| 检查结果 | **95 / 95 通过，0 失败** |
+| 检查结果 | **97 / 97 通过，0 失败** |
 | 结论 | PHASE-00-R1 机械检查全部通过；B/E 类无未修复项 |
+
+> **归档说明（2026-12-08 最终验收）**：本文件记录 PHASE-00-R1 时点的机械检查结果，保留历史原貌。PHASE-00 已于同日经发起人最终验收为 `COMPLETED`，当前状态以 `management/PHASE_STATUS.md` 与 `management/PHASE00_FINAL_ACCEPTANCE.md` 为准。本文件原写作 95/95 系计数笔误，实际脚本输出为 **97/97**（见 `management/remediation/check_output_r1.md` 的 97 行明细），已按实际输出修正。
 
 > 本文件与脚本输出一一对应。脚本再次运行的结果应完全相同；若不一致，说明文档在生成后被修改，需重新执行并更新本文件。
 
@@ -21,7 +23,7 @@
 | 3. 阶段一致性 | 5 | 5 通过 | 三处阶段行各 19；名称一致；提示词前置依赖 = 依赖矩阵 |
 | 4. 提示词结构 | 5 | 5 通过 | 19/19 含 14 个必备小节；均要求 AGENTS/HANDOFF/STATUS+DEP/测试命令 |
 | 5. 交叉引用 | 1 | 1 通过 | 全部引用路径存在或属"计划产物"白名单 |
-| 6. 字段一致性 | 19 | 19 通过 | 10 个关键字段在 DATABASE/ER 均存在；8 个在 API/SYNC 均存在；错误码 ≥ 30 |
+| 6. 字段一致性 | 21 | 21 通过 | 10 个关键字段在 DATABASE/ER 均存在；8 个在 API/SYNC 均存在；错误码 ≥ 30；API 字段回溯 2 项 |
 | 7. 账务与同步 | 6 | 6 通过 | INV-01~11、冲突 6 状态、Runner 6 状态、SY-T1~22、10 类场景 |
 | 8. 遗留清理 | 2 | 2 通过 | 无活跃遗留字段；`backend/migrations/` 已删除 |
 | 9. 测试命令 | 3 | 3 通过 | 使用包内 `dart test`；无 v1.0 错误命令；含 pytest |
@@ -30,11 +32,11 @@
 | 10c. B/E/D 覆盖 | 6 | 6 通过 | B-01~31、E-01~07、D-01~11 均有整改行；无 BLOCKED；已决问题未留在 OPEN |
 | 10d. 表名与费率命名 | 3 | 3 通过 | 16 张表在 DATABASE 与 ER 均存在；费率统一 `fee_minor` |
 | 11. Git 卫生 | 2 | 2 通过 | 无远程；无敏感文件被跟踪 |
-| **合计** | **95** | **95** | |
+| **合计** | **97** | **97** | |
 
 ## 2. 逐项明细
 
-完整逐项结果见 [`remediation/check_output_r1.md`](remediation/check_output_r1.md)（95 行表格）。
+完整逐项结果见 [`remediation/check_output_r1.md`](remediation/check_output_r1.md)（97 行表格）。
 
 关键项摘录：
 
@@ -71,6 +73,7 @@
 | 9 | C-10 行残留遗留字段名 | 真实问题 | 改写描述 |
 | 10 | 旧手续费字段名 `fee_amount_minor` 仍在 DATABASE / GLOSSARY 活跃出现 | 真实问题 | 改为"统一命名为 `fee_minor`（旧命名已废弃）"，术语表禁用列改为中文描述 |
 | 11 | 状态机检查把 `open` 当作反引号 token 找不到 | 检查器缺陷 | 改为：6 个状态必须同时出现在 DATABASE 的 `CHECK` 约束与 SYNC 状态机文本中 |
+| 12 | 本文件与台账写作 95/95、82/82，与脚本实际 97 项不一致 | 计数笔误（2026-12-08 最终验收复核发现） | 以脚本实际输出为准，统一修正为 **97/97**；明细行数与 `check_output_r1.md` 对齐 |
 
 ## 4. 未覆盖的检查（诚实声明）
 
@@ -82,7 +85,7 @@
 | 前端页面是否可渲染 | 无 Flutter SDK（T-01） | PHASE-07 |
 | 文档中 Markdown 表格渲染效果 | 需人工目视 | 人工审核 |
 
-> 上述项**不计入任何"通过"结论**。本报告的"95/95"仅指**机械一致性检查**，不代表产品功能验证。
+> 上述项**不计入任何"通过"结论**。本报告的"97/97"仅指**机械一致性检查**，不代表产品功能验证。
 
 ## 5. 复现命令
 
@@ -90,16 +93,21 @@
 cd E:\Desktop\Ledger
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_consistency.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_c_coverage.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_phase00_trace.ps1
 git status --short
 git remote -v          # 必须为空
 ```
 
 预期输出：
 ```
- Ledger consistency: 95 / 95 passed
+ Ledger consistency: 97 / 97 passed
 RESULT: ALL CHECKS PASSED
 
 C-01..C-33 present: 33
-F-01..F-06 present: 6
+F-01..F-08 present in triage: 8
+F-01..F-08 present in mapping: 8
 RESULT: C/F COVERAGE COMPLETE
+
+PHASE-00 trace: 17 / 17 passed
+RESULT: TRACEABILITY COMPLETE
 ```

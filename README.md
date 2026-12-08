@@ -1,13 +1,13 @@
-# Ledger
+﻿# Ledger
 
 Android + Windows 跨平台个人财务记账软件。**离线优先**，匿名可记账，云端可选同步，双端双向一致。
 
 | 项目 | 内容 |
 | --- | --- |
-| 当前阶段 | **PHASE-00 项目管理初始化（PHASE-00-R1 整改完成，待人工最终审核）** |
-| 下一步 | 人工阅读整改报告 → 回复确认事项 → 批准后启动 PHASE-01 |
+| 当前阶段 | **PHASE-01 产品需求确认 — REVIEW_REQUIRED（2026-12-08 交付，待签字）** |
+| 下一步 | 等待发起人审核 PRD v1.2 并签字（Q-23）；未签字不进入 PHASE-02 |
 | 技术栈 | Flutter/Dart/Riverpod/GoRouter/Drift/Dio/fl_chart/timezone + FastAPI/SQLAlchemy/Alembic/**PostgreSQL 16** |
-| 代码状态 | 本轮**不包含**业务代码，仅文档与管理体系 |
+| 代码状态 | 仍**不包含**业务代码；PHASE-01 只交付产品需求文档 |
 
 ---
 
@@ -23,8 +23,9 @@ Android + Windows 跨平台个人财务记账软件。**离线优先**，匿名�
 
 | 阶段 | 状态 |
 | --- | --- |
-| PHASE-00 项目管理初始化 | **REVIEW_REQUIRED**（R1 整改完成，等待人工最终审核） |
-| PHASE-01 ~ PHASE-18 | NOT_STARTED（共 19 个阶段） |
+| PHASE-00 项目管理初始化 | **COMPLETED**（2026-12-08 最终验收通过） |
+| PHASE-01 产品需求确认 | **REVIEW_REQUIRED**（PRD v1.2 已交付，待发起人签字） |
+| PHASE-02 ~ PHASE-18 | NOT_STARTED（共 19 个阶段） |
 
 ## 3. 如何阅读本项目
 
@@ -87,7 +88,9 @@ Ledger/
 │   ├── INITIALIZATION_CHECK.md         机械检查报告
 │   ├── PHASE00_REMEDIATION.md          B/E 类整改记录
 │   ├── INITIALIZATION_REPORT_R1.md     R1 整改总报告
-│   └── remediation/                    分级与落点明细
+│   ├── PHASE00_FINAL_ACCEPTANCE.md     PHASE-00 最终验收确认
+│   ├── remediation/                    分级与落点明细
+│   └── reviews/phase-00/               原始审查报告归档索引 + F 类映射
 ├── scripts/                  一致性检查脚本
 ├── client/                   Flutter monorepo（pub workspace 根 + apps + packages）
 ├── backend/                  FastAPI 服务端（app / alembic / tests）
@@ -126,6 +129,6 @@ python -m pytest -q
 
 ## 8. 本轮（PHASE-00 / PHASE-00-R1）交付边界
 
-已完成：目录结构、15 份设计文档、19 份阶段提示词、项目台账、**PHASE-00-R1 系统性整改与机械复验**。
+已完成：目录结构、15 份设计文档、19 份阶段提示词、项目台账、**PHASE-00-R1 系统性整改与机械复验**、**PHASE-00 最终验收（COMPLETED）**。
 
-未开始（且本轮禁止）：Flutter 页面、FastAPI 接口、业务数据库、任何业务代码、任何后端服务启动、任何 PHASE-01 之后的工作。
+未开始（且当前禁止）：Flutter 页面、FastAPI 接口、业务数据库、任何业务代码、任何后端服务启动。PHASE-01 已于 2026-12-08 启动并交付 PRD v1.2；PHASE-02 必须由发起人在 PRD 签字后明确启动。

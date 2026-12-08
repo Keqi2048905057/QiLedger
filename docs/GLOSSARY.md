@@ -1,4 +1,4 @@
-﻿# Ledger 术语表（GLOSSARY）
+# Ledger 术语表（GLOSSARY）
 
 > 所有文档、代码标识符、API 字段都必须使用本表定义的术语。出现同义词时以本表为准，并在评审时纠正。
 
@@ -17,7 +17,7 @@
 | 最小货币单位 | minor unit | 金额的最小整数单位，`amount_minor` | — |
 | 余额 | balance | 派生值：`opening_balance_minor + Σ变动量`，不落库为真值 | 结余（UI 可） |
 | 期初余额 | opening_balance_minor | 账户创建时的初始资金 | 初始余额 |
-| 净资产 | net worth | Σ(资产账户余额) − Σ(负债账户应还) | 总资产 |
+| 净资产 | net worth / `net_worth` | **`Σ_{计入净资产且未删除} balance`**（带符号直接求和，ACCOUNTING_RULES INV-08）；负债账户余额本身为负贡献，**不得**再用 `max(0,-balance)` 二次扣减 | 总资产、资产合计、`Σ资产 − Σ负债应还`（v1.0 废弃口径） |
 | 负债账户 | liability account | `type = credit_card` 或 `loan`，余额为负表示欠款 | — |
 | 软删除 | soft delete | 置 `deleted_at`，数据保留、参与同步 | 级联删除（禁止） |
 | 回收站 | recycle bin | 已软删除记录的浏览与恢复入口 | — |
@@ -47,4 +47,7 @@
 | **匿名本地用户** | `local_user_uuid` | 未登录时本地数据归属标识，UUIDv7，登录后批量改写为账号 id | — |
 | **信用卡应还** | `owed_minor` | `max(0, -balance)`，**仅展示**，不参与净资产公式 | 欠款余额 |
 | **可用额度** | `available_credit_minor` | `credit_limit_minor + balance` | 信用额度 |
-| **净资产** | `net_worth` | `Σ_{计入净资产且未删除} balance`（带符号直接求和，见 INV-08） | 总资产 |
+| **待同步** | pending | 本地已写入但尚未推送成功；UI 角标与同步状态计数均指此义 | 未上传、离线态 |
+| **冲突中心** | conflict center | 逐条处理同步冲突的页面（P19）；冲突权威在服务端 | 冲突列表 |
+| **需求编号** | requirement ID | `FR-XX-Y` 原子需求、`AC-FRXX-Y` 其验收用例；只增不改号 | 需求号 |
+| **MVP 边界** | MVP scope | `docs/PRD.md` §6 的 P0 列表；`PROJECT_PLAN` §8 为其镜像 | 功能清单 |

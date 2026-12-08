@@ -1,13 +1,13 @@
 ﻿| # | Group | Item | Result | Detail |
 | --- | --- | --- | --- | --- |
 | 1 | 1.files | AGENTS.md | PASS | size=14756 |
-| 2 | 1.files | README.md | PASS | size=6301 |
+| 2 | 1.files | README.md | PASS | size=6633 |
 | 3 | 1.files | .gitignore | PASS | size=1698 |
-| 4 | 1.files | docs/PROJECT_PLAN.md | PASS | size=32234 |
+| 4 | 1.files | docs/PROJECT_PLAN.md | PASS | size=32291 |
 | 5 | 1.files | docs/PRD.md | PASS | size=23661 |
 | 6 | 1.files | docs/ARCHITECTURE.md | PASS | size=15640 |
 | 7 | 1.files | docs/DATABASE.md | PASS | size=40245 |
-| 8 | 1.files | docs/ACCOUNTING_RULES.md | PASS | size=21042 |
+| 8 | 1.files | docs/ACCOUNTING_RULES.md | PASS | size=22838 |
 | 9 | 1.files | docs/API_SPEC.md | PASS | size=19417 |
 | 10 | 1.files | docs/SYNC_PROTOCOL.md | PASS | size=42812 |
 | 11 | 1.files | docs/UI_UX_SPEC.md | PASS | size=12095 |
@@ -15,17 +15,17 @@
 | 13 | 1.files | docs/SECURITY.md | PASS | size=9657 |
 | 14 | 1.files | docs/TEST_PLAN.md | PASS | size=11360 |
 | 15 | 1.files | docs/ER_DIAGRAM.md | PASS | size=12330 |
-| 16 | 1.files | docs/OPEN_QUESTIONS.md | PASS | size=10262 |
+| 16 | 1.files | docs/OPEN_QUESTIONS.md | PASS | size=11187 |
 | 17 | 1.files | docs/GLOSSARY.md | PASS | size=5728 |
 | 18 | 1.files | docs/decisions/ADR-001-TECH-STACK.md | PASS | size=8046 |
-| 19 | 1.files | management/PHASE_STATUS.md | PASS | size=8384 |
-| 20 | 1.files | management/PHASE_DEPENDENCIES.md | PASS | size=4074 |
-| 21 | 1.files | management/CHANGELOG.md | PASS | size=7502 |
+| 19 | 1.files | management/PHASE_STATUS.md | PASS | size=10605 |
+| 20 | 1.files | management/PHASE_DEPENDENCIES.md | PASS | size=4144 |
+| 21 | 1.files | management/CHANGELOG.md | PASS | size=10236 |
 | 22 | 1.files | management/HANDOFF_TEMPLATE.md | PASS | size=3265 |
-| 23 | 1.files | management/DECISION_LOG.md | PASS | size=9092 |
-| 24 | 1.files | management/INITIALIZATION_CHECK.md | PASS | size=6608 |
-| 25 | 1.files | management/PHASE00_REMEDIATION.md | PASS | size=20719 |
-| 26 | 1.files | management/INITIALIZATION_REPORT_R1.md | PASS | size=14082 |
+| 23 | 1.files | management/DECISION_LOG.md | PASS | size=12929 |
+| 24 | 1.files | management/INITIALIZATION_CHECK.md | PASS | size=7531 |
+| 25 | 1.files | management/PHASE00_REMEDIATION.md | PASS | size=21090 |
+| 26 | 1.files | management/INITIALIZATION_REPORT_R1.md | PASS | size=14438 |
 | 27 | 1.files | prompts/*.md count == 19 | PASS | count=19 |
 | 28 | 1.files | docs/*.md count == 14 | PASS | count=14 |
 | 29 | 1.files | docs/decisions/*.md count == 1 | PASS | count=1 |

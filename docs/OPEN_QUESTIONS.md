@@ -2,10 +2,10 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 版本 | **v2.0（PHASE-00-R1 整改版）** |
+| 版本 | **v2.2（PHASE-01 需求确认）** |
 | 用途 | 集中登记"尚未确认的技术决策"与"发现的技术冲突" |
 | 规则 | 不得在未确认前把条目当冻结决策；不得悄悄删除条目——只允许追加"处理结果" |
-| 状态取值 | `OPEN` 未决 / `DECIDED` 已决（需填决策人+日期）/ `DEFERRED` 推迟到某阶段 / `VOID` 作废 |
+| 状态取值 | `OPEN` 未决 / `DECIDED` 已决（需填决策人+日期）/ `DEFERRED` 推迟到某阶段 / `VOID` 作废 / `FIXED-PENDING-CONFIRM` 已按文档优先修正，待人工确认 |
 
 ---
 
@@ -17,7 +17,7 @@
 | --- | --- | --- | --- | --- |
 | Q-01 | 主数据库 PostgreSQL vs MySQL | **PostgreSQL**；初期以 PG 16 为设计基线，部署前仍需验证支持周期、兼容性与运维成本 | 发起人 / 2026-12-08 | D-01（原 Q-01） |
 | Q-07 | 金额类财务字段冲突是否允许自动合并 | **不允许**。金额/账户/币种/交易类型/账务明细等关键财务字段禁止自动 LWW；财务冲突必须人工确认。非财务字段仅在不冲突且满足明确规则时才可自动合并 | 发起人 / 2026-12-08 | D-02（原 Q-07） |
-| Q-08 | Android applicationId 与 Windows Publisher Identity | **暂时保留待确认**；不得虚构域名或发布者标识；**必须在 PHASE-06 正式创建工程前解决** | 发起人 / 2026-12-08 | D-03 |
+| Q-08 | Android applicationId 与 Windows Publisher Identity | **最终验收确认：暂缓**；不得虚构域名或发布者标识；**必须在 PHASE-06 正式创建工程前由发起人给出** | 发起人 / 2026-12-08 | D-03 |
 | Q-10 | 账务规则实现方式（单一实现 vs 双端实现） | 采用**统一账务规则文档 + Dart/Python 两套实现 + 共享 JSON 测试夹具**；两端必须运行相同账务测试样例；增加跨端派生值一致性检查 | 发起人 / 2026-12-08 | D-04 |
 | NEW-01 | 记账时间口径 | **本地日期锚点**：账单至少保存 `occurred_at` / `occurred_local_date` / `occurred_tz` / `occurred_offset_minutes`；历史记账日期不因修改当前时区而改变 | 发起人 / 2026-12-08 | D-05 |
 | Q-04 | 本地数据库加密时机 | **P1**。PHASE-09 必须做 Android 与 Windows 加密实现可行性验证；Windows 原生依赖未验证前不得声称跨平台加密完成；MVP 必须记录未加密残余风险 | 发起人 / 2026-12-08 | D-06 |
@@ -45,6 +45,12 @@
 | **Q-18** | Windows 证书固定（certificate pinning）是否在 MVP 启用 | 未定 | 建议 MVP 至少做域名白名单校验；pinning 视运维能力决定 | 影响 PHASE-13 | PHASE-13 前 | OPEN |
 | **Q-19** | Android 最低版本由 8.0 上调至 10 的兼容性影响 | D-10 暂定 Android 10+ | PHASE-06 验证 Flutter/插件矩阵后确认 | 影响 PHASE-06/07 | PHASE-06 前 | OPEN |
 | **Q-20** | Windows 10 22H2 之后是否支持 Win10 更早版本 | D-10 暂定 22H2 起 | PHASE-06 验证 Flutter Windows 最低要求 | 影响 PHASE-06/18 | PHASE-06 前 | OPEN |
+| **Q-21** | 《PHASE-00 验收前审查报告》原件归档 | 工作区与 Git 全历史均无原件；`management/reviews/phase-00/ARCHIVE_INDEX.md` 已登记 `MISSING` | 由发起人提供原件/扫描件，存入归档目录并记录 SHA-256 | 影响 F-07/F-08 追溯完整性；不阻塞 PHASE-01 | **PHASE-04 前** | OPEN |
+| **Q-22** | 原始 F 类 F-07/F-08 的条目内容与落点 | R1 仅登记 F-01～F-06；F-07/F-08 内容未知，已保留编号位（`UNMAPPED_PENDING_ORIGINAL`） | 原件归档后逐条映射，补登目标阶段与负责人；不得猜测 | 影响后续阶段工作范围完整性 | **PHASE-04 前** | OPEN |
+| **Q-23** | PRD v1.2 冻结签字 | PRD 已更新为 v1.2（96 条需求 / 96 条功能用例 / E-01~E-32 / 平台矩阵 / 追踪矩阵），状态 `Approved-Pending` | 发起人逐节复核后签字，状态转 `Approved` | **阻塞 PHASE-02 启动**（阶段门禁：PRD 人工批准） | **PHASE-02 前** | OPEN |
+| **Q-24** | `FR-12` 子编号由 `4a/4b/4c` 重整为 `4/5/6/7` | 已按纯数字重整并保留完整映射（PRD 附录 B）；`prompts/07`、`prompts/12`、`prompts/16`、`docs/API_SPEC.md`、`DECISION_LOG` DL-07 仍写旧编号，已在附录 B.1 给出桥接表且**未修改原件**（提示词属他人阶段、契约属冻结文档） | 确认映射；并决定是否在对应阶段的提示词修订窗口更新引用；若回退，则改回字母编号并调整检查脚本 | 影响 PRD、追踪矩阵、后续阶段引用方式 | PHASE-02 前 | FIXED-PENDING-CONFIRM |
+| **Q-25** | `UI_UX_SPEC` §4 页面计数笔误（19 → 21） | 表内实际为 P01–P21，同节后文亦写"合计 21 个页面"；已按表格行数改为 21 | 确认以 21 为唯一口径（与 UI_COMPONENTS §3、PROJECT_PLAN §14 一致） | 影响 PHASE-05/07 页面清单验收 | PHASE-05 前 | FIXED-PENDING-CONFIRM |
+| **Q-26** | `DECISION_LOG` §4.1 表格被说明段切断 | D-04～D-11 行原被"编号消歧"段落隔断，渲染脱离表格；已把该段移至表后，**内容零变更** | 确认格式修复；决策内容未改动 | 影响决策台账可读性，不影响结论 | PHASE-02 前 | FIXED-PENDING-CONFIRM |
 
 ## 三、已发现的技术冲突 / 差异点（处理留痕）
 
@@ -69,14 +75,18 @@
 
 ## 四、人工确认清单（当前需要发起人回复）
 
-1. **Q-11** 单设备多账号切换策略是否接受"MVP 导出→清空→登录"的默认方案。
-2. **Q-12** 官方 API 域名（PHASE-18 前给出即可，但需提前登记）。
+1. **Q-23** PRD v1.2 冻结签字（**PHASE-02 启动前**；不签字则 PHASE-01 只能停在 `REVIEW_REQUIRED`）。
+2. **Q-24 / Q-25 / Q-26** 本轮三处文档修正的确认（FR-12 编号重整、页面计数 21、DECISION_LOG 表格格式）；均为"已按文档优先修正，待确认"。
 3. **Q-08 / D-03** Android `applicationId` 与 Windows Publisher Identity（**PHASE-06 硬门前必须给出**）。
-4. 是否同意 PHASE-00-R1 的整改结论进入最终审核（见 `management/INITIALIZATION_REPORT_R1.md`）。
+4. **Q-11** 单设备多账号切换策略（PHASE-09 前）。
+5. **Q-12** 官方 API 域名（PHASE-18 前）。
+6. **Q-21 / Q-22** 原始审查报告归档与 F-07/F-08 内容核对（PHASE-04 前；不阻塞 PHASE-01）。
 
-## 五、历史条目去向（v1.0 → v2.0）
+> PHASE-00 已于 2026-12-08 完成最终验收（`COMPLETED`）。PHASE-01 已于 2026-12-08 20:10 启动，交付 PRD v1.2 后置为 `REVIEW_REQUIRED`；Q-23 关闭前不得进入 PHASE-02。
 
-| v1.0 条目 | 去向 |
+## 五、历史条目去向（v1.0 → v2.0 → v2.2）
+
+| 条目 | 去向 |
 | --- | --- |
 | Q-01 | → 已决（DECIDED，PostgreSQL） |
 | Q-02 | → 已决（codegen 启用） |
@@ -89,3 +99,9 @@
 | Q-09 | → 已决（保持派生） |
 | Q-10 | → 已决（双端实现 + 共享夹具） |
 | §2 的 C-01~C-06 | 全部保留并追加处理结果；新增 C-07~C-16 |
+| Q-21 / Q-22 | 保留（PHASE-04 前关闭） |
+| **Q-23** | **新增**：PRD v1.2 冻结签字（PHASE-02 前） |
+| **Q-24** | **新增**：FR-12 子编号重整确认（FIXED-PENDING-CONFIRM） |
+| **Q-25** | **新增**：UI_UX_SPEC 页面计数 21 确认（FIXED-PENDING-CONFIRM） |
+| **Q-26** | **新增**：DECISION_LOG 表格格式修复确认（FIXED-PENDING-CONFIRM） |
+| 审查报告 F 类（原始 8 项） | F-01～F-06 已登记并核验落点；F-07/F-08 无原件、无内容，保留编号位 → **Q-21 / Q-22**（PHASE-04 前关闭） |

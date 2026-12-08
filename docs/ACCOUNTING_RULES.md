@@ -2,10 +2,12 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 版本 | **v2.0（PHASE-00-R1 整改版）** |
+| 版本 | **v2.1（PHASE-00 最终验收补充）** |
 | 权威性 | 本文档是账务计算的**唯一权威**。客户端账务引擎、服务端校验、测试用例必须以本文档为准 |
 | 关联 | DATABASE v2.0、PRD FR-03/04/05/13、TEST_PLAN、SYNC_PROTOCOL INV-06 |
 | 整改依据 | 审查 B-01（INV-08 公式错误）、B-05（时区锚点）、B-币种（量纲）、B-手续费（一致性）、D-04（双端实现+共享夹具）、D-05 |
+
+> **v2.1（2026-12-08，PHASE-00 最终验收）**：按用户确认，显式化退款口径——退款**不计入收入**、只作原消费分类的负向支出调整；退款**不得改变**原交易日期与金额（新增 R-RF-11 / R-RF-12）。**未修改任何公式或不变量**，INV-08 保持 `Σ counted balance`。
 
 > **v2.0 实质变化**
 > 1. **INV-08 净资产公式修正**：原式 `Σ(资产余额) − Σ(负债 owed)` 会把负债账户的"负余额已计入资产 Σ"重复扣减。现改为按"账户符号约定 + 是否计入净资产 + 负债符号"三项显式定义（§0 INV-08）。
@@ -29,7 +31,7 @@
 | INV-05 | 已软删除的记录（`deleted_at IS NOT NULL`）不参与任何余额或统计计算 | |
 | INV-06 | 同一 `client_op_id` 在任何一端重复应用，结果幂等 | |
 | INV-07 | 金额加总与顺序无关（整数加法 + 无浮点） | |
-| **INV-08** | **`net_worth = Σ_{a ∈ counted, a.kind ∉ liability} balance(a) + Σ_{a ∈ counted, a.kind ∈ liability} balance(a)`**，其中 `counted = {a : a.include_in_net_worth = true AND a.deleted_at IS NULL}` | **修正公式**（见下方说明） |
+| **INV-08** | **`net_worth = Σ_{a ∈ counted, a.kind ∉ liability} balance(a) + Σ_{a ∈ counted, a.kind ∈ liability} balance(a)`**，其中 `counted = {a : a.include_in_net_worth = true AND a.deleted_at IS NULL AND a.currency = 'CNY' AND a.currency_scale = 2}`（MVP 币种守卫） | **修正公式**（见下方说明） |
 | **INV-09** | 对任一交易 `x`：`x.refunded_minor = Σ_{r: r.kind='refund', r.related_transaction_id = x.id, r.deleted_at IS NULL} r.amount_minor` | 派生缓存一致性 |
 | **INV-10** | 对任一转账 `tr`：`tr.fee_minor = 0 ⟺ tr.fee_transaction_id IS NULL`；`fee_minor > 0` 时 `transactions[tr.fee_transaction_id].amount_minor = tr.fee_minor` 且该交易 `kind='expense'`、`account_id = tr.from_account_id`、`source_transfer_id = tr.id` | 手续费一致性 |
 | INV-11 | 任一转账 `tr` 的两条资金流向（from/to）必须同生同灭 | 原子性 |
@@ -54,12 +56,15 @@
 ```
 net_worth = Σ_{a ∈ counted} balance(a)
 
-counted = { a | a.deleted_at IS NULL AND a.include_in_net_worth = true }
+counted = { a | a.deleted_at IS NULL AND a.include_in_net_worth = true
+              AND a.currency = 'CNY' AND a.currency_scale = 2 }   -- MVP 币种守卫
 
 且 balance(a) 已按 §2 的符号约定计算：
   - 资产类（cash / debit_card / e_wallet / investment）：balance 为正表示持有
   - 负债类（credit_card / loan）：balance 为负表示欠款
 ```
+
+**币种守卫（MVP，用户最终验收确认）**：净资产求和只允许 `CNY/2` 账户进入。若账本中出现其他币种账户（例如导入的旧数据），该账户**不得进入 `SUM`**，必须返回 `CURRENCY_NOT_SUPPORTED` 或在导入报告中标记为"未授权币种、已排除"；**禁止静默混币求和**。`currency` 字段本身不参与换算，MVP 不做任何汇率折算。
 
 即：**负债账户不再单独判断 `owed`，直接累加带符号余额**。`owed` 仍作为**展示用派生值**保留（信用卡详情页"应还金额"），但**不参与**净资产公式。
 
@@ -98,6 +103,7 @@ counted = { a | a.deleted_at IS NULL AND a.include_in_net_worth = true }
 | MVP 允许的 `currency_scale` | 仅 `2` |
 | 校验位置 | **客户端 + 服务端都必须校验**；客户端在表单层与 domain 层各一次 |
 | 违反时错误码 | `CURRENCY_NOT_SUPPORTED`（400） |
+| 净资产求和范围（INV-08） | **仅** `currency='CNY' AND currency_scale=2` 的账户可进入 `SUM`；其他币种账户必须拒绝或隔离，**禁止静默参与求和** |
 | 预留字段 | 所有业务表与 DTO 必须包含 `currency` + `currency_scale`，即使 MVP 恒为 `CNY/2` |
 | 多币种（P2） | 引入 `exchange_rate_e8`（×10⁸ 整数）与折算规则，**金额始终为整数最小单位**；折算 `amount_minor × rate_e8 / 10^8`，整数除法 + `round half up` |
 
@@ -153,6 +159,8 @@ counted = { a | a.deleted_at IS NULL AND a.include_in_net_worth = true }
 | R-RF-08 | 统计口径：分类支出净额 = `Σ expense.amount − Σ refund.amount`（退款继承原交易分类与 `occurred_local_date`？**否**：退款使用自身的 `occurred_local_date`，见 §7.3） |
 | R-RF-09 | 退款交易自身的 `occurred_local_date` 默认 = 发起退款当天的本地日期，可改 |
 | R-RF-10 | 退款金额不得超过原交易金额 **减去** 其他未删除退款之和（服务端在事务内 `SELECT ... FOR UPDATE` 校验） |
+| **R-RF-11** | 退款**不计入收入**：只作为原消费分类的负向支出调整（减少退款发生月的支出净额），不得生成 `income` 记录，也不得计入「本月收入」 |
+| **R-RF-12** | 退款**不得改变**原交易的 `occurred_at`、`occurred_local_date`、`amount_minor`、`category_id`；原交易日期永久保留，退款不得触发任何历史月份的重新归类或重算 |
 
 ## 5. 转账规则
 
@@ -218,6 +226,8 @@ balance(a, atDate) =
 | **B. 计入退款自身月份** | 当月支出减少 | **是** |
 
 理由：与"发生在哪一天就影响哪一天"的直觉一致；跨月退款不回溯修改历史月份的已出报表。原交易详情页仍展示"已退款 X / Y"（INV-09），但月度统计只看退款自己的日期。
+
+> **退款不是收入（R-RF-11）**：「本月收入」只统计 `kind='income'`；退款只冲减支出，不得作为收入参与结余、预算或报表。原交易的日期、金额与分类是**不可变历史事实**（R-RF-12），退款只能新增记录，不能改写原记录。
 
 ## 8. 分类结算与继承
 

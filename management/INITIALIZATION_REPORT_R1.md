@@ -1,4 +1,4 @@
-﻿# PHASE-00-R1 整改总报告（INITIALIZATION_REPORT_R1）
+# PHASE-00-R1 整改总报告（INITIALIZATION_REPORT_R1）
 
 | 项目 | 内容 |
 | --- | --- |
@@ -9,6 +9,8 @@
 | 阶段状态 | **REVIEW_REQUIRED**（B/E 类全部修复并通过机械复验，等待人工最终审核） |
 | 是否可以提交用户审核 | **可以**（B 类 31/31、E 类 7/7 全部实际修改；机械检查 97/97；无 BLOCKED 项） |
 | 是否进入 PHASE-01 | **否**，必须由人工批准后另行发起 |
+
+> **验收后记（2026-12-08）**：本报告记录 R1 提交时点的状态（`REVIEW_REQUIRED`）。发起人已于同日作出最终验收决定：PHASE-00 → `COMPLETED`，PHASE-01 保持 `NOT_STARTED`。当前状态以 `management/PHASE_STATUS.md` 与 `management/PHASE00_FINAL_ACCEPTANCE.md` 为准；本报告正文保留历史原貌，不追改。
 
 ---
 

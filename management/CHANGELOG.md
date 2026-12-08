@@ -1,10 +1,98 @@
-﻿# 变更日志（CHANGELOG）
+# 变更日志（CHANGELOG）
 
 格式参考 Keep a Changelog；阶段条目由执行 Agent 追加，**不得删改历史条目**。
 
 ---
 
 ## [Unreleased]
+
+### 2026-12-08 · PHASE-01 产品需求确认与冻结（REVIEW_REQUIRED）
+
+**启动**
+
+- 发起人正式授权启动 PHASE-01（2026-12-08 20:10）；状态 `NOT_STARTED` → `IN_PROGRESS` → `REVIEW_REQUIRED`（Agent 不写 `COMPLETED`）。
+- 启动前置检查 8 项全部通过：PHASE-00 `COMPLETED`、B 31/31 + E 7/7 已闭环、D-01~D-11 状态正确、D-03 保留 PHASE-06 硬门禁、PRD 为 R1 版、无阻塞 OPEN_QUESTIONS。
+
+**新增**
+
+- `management/handoffs/PHASE-01-HANDOFF.md`：按模板填写的阶段交接单（含前置检查、差异清单、修改文件、测试证据、未决项）。
+- `scripts/check_phase01_requirements.py`：PHASE-01 可执行性检查（29 项 / 10 组：表格完整性、FR 唯一性、AC 覆盖、字段合法、矩阵完整、场景覆盖、E 类齐全、辅助用例集、边界一致、术语与页面计数）。
+- PRD 新增 4 条需求（只增不删）：`FR-03-7` 保存防重复、`FR-06-5` 回收站入口、`FR-10-11` 退出登录数据归属、`FR-11-8` 导入重复处理。
+- PRD 新增 §10 平台矩阵（A/B/C/D/E 五类 + `AC-PLAT-01~10`）、§11 离线与同步产品需求（`AC-SY-01~14`）、§12 数值与时间规范（`AC-NUM-01~06`）、§13 需求评审记录、§14 需求追踪矩阵、附录 A/B/C。
+- `docs/OPEN_QUESTIONS.md` 新增 Q-23（PRD 冻结签字）、Q-24（FR-12 编号重整）、Q-25（UI_UX_SPEC 页面计数）、Q-26（DECISION_LOG 表格格式）；状态取值新增 `FIXED-PENDING-CONFIRM`。
+
+**修改**
+
+- `docs/PRD.md` v1.1 → **v1.2**：14 个功能域、**96 条原子需求**、**96 条 `AC-FRxx-y`**、场景 **S1~S18**、异常 **E-01~E-32**；每个 FR 补齐 12 项要素（说明/用户故事/前置/主流程/异常/规则/优先级/平台/阶段/验收标准）；`FR-12` 子编号由 `4a/4b/4c` 重整为 `4/5/6/7` 并保留映射（附录 B）。
+- `docs/PROJECT_PLAN.md` v1.2 → **v1.3**：§7/§8 与 PRD §6 逐条一致（P0/P1/P2/P3 条目集合相同）；§14 页面表重写为 P01–P21（原 14 行且引用错误）；§19 阶段 01 验收标准更新为 S1–S18 / 96 条 / E-01~E-32。
+- `docs/GLOSSARY.md`：修正"净资产"定义为 INV-08 带符号求和（原一处仍为 `Σ资产 − Σ负债应还`），删除重复条目；新增 待同步、冲突中心、需求编号、MVP 边界。
+- `docs/UI_UX_SPEC.md`：§4 页面计数笔误 19 → 21（表格实际 P01–P21）。
+- `management/DECISION_LOG.md`：§4.1 的"编号消歧"说明段移至表后，恢复 D-04~D-11 表格渲染；**决策内容零变更**。
+- `management/PHASE_STATUS.md` v2.1 → **v2.2**：PHASE-01 启动与交付、新增 §5 PHASE-01 详情、§3 新增 Q-23~Q-26、历史 5 条。
+- `scripts/check_phase00_trace.ps1`：第 9 项断言由"PHASE-01 必须保持 `NOT_STARTED`"改为"PHASE-01 只能是 `IN_PROGRESS`/`REVIEW_REQUIRED`（不得由 Agent 置 `COMPLETED`）"——原断言是 PHASE-00 时代门禁，在发起人授权启动后必然为假；语义由"不得自动启动"保留。
+
+**验证（真实运行）**
+
+- `python scripts/check_phase01_requirements.py` → **29 / 29 通过**（`ALL CHECKS PASSED`）。
+- `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_consistency.ps1` → **97 / 97 通过**。
+- `scripts/check_c_coverage.ps1` → C 33/33；F 8/8（triage）+ 8/8（mapping）。
+- `scripts/check_phase00_trace.ps1` → 17 / 17。
+- `git remote -v` 为空；未新增/修改任何 `client/`、`backend/`、`deploy/` 代码或配置。
+
+**未决（不阻塞 PHASE-01 交付，阻塞后续阶段）**
+
+- Q-23 PRD v1.2 冻结签字 —— **PHASE-02 门禁**。
+- Q-24/Q-25/Q-26 三处文档修正确认 —— 已按"文档优先"修正，待发起人确认。
+- Q-08/D-03（PHASE-06 硬门禁）、Q-11（09）、Q-12（18）、Q-21/Q-22（04 前）状态不变。
+
+**边界声明**
+
+- 本阶段未开发 Flutter 页面、未写 Dart/FastAPI 业务代码、未建数据库、未修改同步协议/账务规则/数据库模型/技术选型、未执行 PHASE-02。
+
+---
+
+### 2026-12-08 · PHASE-00 最终验收（PHASE-00-FA-01）
+
+**验收**
+
+- 发起人书面决定：**PHASE-00 → `COMPLETED`**；PHASE-01 保持 `NOT_STARTED`，由发起人另行启动。
+- 结论与证据：`management/PHASE00_FINAL_ACCEPTANCE.md`；授权：`management/DECISION_LOG.md` DL-18。
+- D-01～D-11 复核：10 项确认，D-03 暂缓并维持 **PHASE-06 硬门禁**（DL-21）。
+
+**新增**
+
+- `management/reviews/phase-00/ARCHIVE_INDEX.md`：原始审查报告归档索引；登记原件 `MISSING`，禁止伪造。
+- `management/reviews/phase-00/F_CLASS_MAPPING.md`：原始 F-01～F-08 与 R1 六项登记的逐条映射、合并/拆分说明、丢失风险评估。
+- `management/PHASE00_FINAL_ACCEPTANCE.md`：最终验收确认与 PHASE-01 前置条件。
+- `management/HANDOFF_PHASE00.md`：按 `HANDOFF_TEMPLATE.md` 填写的 PHASE-00 交接单。
+- `scripts/check_phase00_trace.ps1`：追溯检查（17 项：归档、F 映射、决策、Q-21/Q-22、阶段状态、D-03 门禁）。
+
+**修改**
+
+- `management/PHASE_STATUS.md`：PHASE-00 → `COMPLETED`；PHASE-01 前置标注"已满足"；补交付清单、97/97 计数、历史与 Q-21/Q-22。
+- `management/DECISION_LOG.md`：新增 §四 DL-18～DL-21 与 D-01～D-11 最终状态表。
+- `docs/OPEN_QUESTIONS.md`：v2.1；新增 Q-21/Q-22；Q-08 明确"暂缓 + PHASE-06 硬门禁"；更新人工确认清单。
+- `docs/ACCOUNTING_RULES.md`：v2.1；新增 R-RF-11（退款不计收入）、R-RF-12（原交易日期不可变）；§7.3 补充说明；INV-08 的 `counted` 补 `CNY/2` 币种守卫。**INV-08 公式未变**。
+- `management/remediation/C_AND_F_CLASS_TRIAGE.md`：F 类口径 6 → 8；F-07/F-08 保留位（`UNMAPPED_PENDING_ORIGINAL`）。
+- `management/PHASE00_REMEDIATION.md`：追加验收后记（F 类差集不得解释为已合并）。
+- `management/INITIALIZATION_CHECK.md`：计数笔误 95 → 97；字段组 19 → 21；追加归档说明。
+- `management/INITIALIZATION_REPORT_R1.md`：追加验收后记，正文保留历史状态。
+- `README.md` / `docs/PROJECT_PLAN.md` / `prompts/00_PROJECT_INIT.md`：阶段状态与门禁同步为 COMPLETED。
+- `scripts/check_c_coverage.ps1`：F 覆盖 6 → 8，同时核对 triage 与 mapping。
+
+**未决（不阻塞 PHASE-01）**
+
+- Q-21 原始审查报告归档、Q-22 原始 F-07/F-08 内容核对：**PHASE-04 启动前**关闭。
+- D-03：**PHASE-06 正式建工程前**由发起人给出。
+
+**验证**
+
+- `scripts/check_consistency.ps1` → **97 / 97 通过**。
+- `scripts/check_c_coverage.ps1` → **C 33/33；F 8/8（triage）+ 8/8（mapping）**。
+- `scripts/check_phase00_trace.ps1` → **17 / 17 通过**。
+- `git remote -v` 为空；无业务代码新增。
+
+---
 
 ### 2026-12-08 · PHASE-00-R1 整改轮（针对独立审查 B/E/C/D 类问题）
 

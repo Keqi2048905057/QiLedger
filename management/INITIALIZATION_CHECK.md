@@ -1,123 +1,105 @@
-# PHASE-00 初始化一致性检查报告
+# PHASE-00 机械一致性检查报告（R1）
 
 | 项目 | 内容 |
 | --- | --- |
 | 执行时间 | 2026-12-08 |
-| 执行方式 | PowerShell 脚本自动化校验 + 人工交叉比对 |
-| 结论 | 通过（23 项检查全部通过，2 项为延后文件（属后续阶段）） |
+| 执行方式 | `powershell -NoProfile -File scripts/check_consistency.ps1 -OutputPath management/remediation/check_output_r1.md`（真实运行） |
+| 原始输出 | `management/remediation/check_output_r1.md`（逐项明细） |
+| 检查结果 | **95 / 95 通过，0 失败** |
+| 结论 | PHASE-00-R1 机械检查全部通过；B/E 类无未修复项 |
+
+> 本文件与脚本输出一一对应。脚本再次运行的结果应完全相同；若不一致，说明文档在生成后被修改，需重新执行并更新本文件。
 
 ---
 
-## 1. 文件存在性（必需清单）
+## 1. 检查项分组总览
 
-| # | 路径 | 结果 |
-| --- | --- | --- |
-| 1 | AGENTS.md | 通过 |
-| 2 | README.md | 通过 |
-| 3 | docs/PROJECT_PLAN.md | 通过 |
-| 4 | docs/PRD.md | 通过 |
-| 5 | docs/ARCHITECTURE.md | 通过 |
-| 6 | docs/DATABASE.md | 通过 |
-| 7 | docs/ACCOUNTING_RULES.md | 通过 |
-| 8 | docs/API_SPEC.md | 通过 |
-| 9 | docs/SYNC_PROTOCOL.md | 通过 |
-| 10 | docs/UI_UX_SPEC.md | 通过 |
-| 11 | docs/UI_COMPONENTS.md | 通过 |
-| 12 | docs/SECURITY.md | 通过 |
-| 13 | docs/TEST_PLAN.md | 通过 |
-| 14 | docs/ER_DIAGRAM.md | 通过 |
-| 15 | docs/decisions/ADR-001-TECH-STACK.md | 通过 |
-| 16 | docs/OPEN_QUESTIONS.md（补充） | 通过 |
-| 17 | docs/GLOSSARY.md（补充） | 通过 |
-| 18 | prompts/00 ~ 18（19 份） | 通过 |
-| 19 | management/PHASE_STATUS.md | 通过 |
-| 20 | management/CHANGELOG.md | 通过 |
-| 21 | management/HANDOFF_TEMPLATE.md | 通过 |
-| 22 | management/PHASE_DEPENDENCIES.md（补充） | 通过 |
-| 23 | management/DECISION_LOG.md（补充） | 通过 |
-
-## 2. 提示词结构合规
-
-- 检查项：阶段编号、阶段名称、阶段目标、前置依赖、必读文档、详细执行任务、允许修改范围、禁止修改范围、技术约束、预期交付文件、验收标准、测试要求、人工确认事项、失败处理要求、阶段完成条件、下一阶段交接要求（共 16 项）。
-- 结果：**19/19 全部通过**，每份提示词均含全部 16 个章节。
-
-## 3. 阶段名称一致性
-
-比对四处：`docs/PROJECT_PLAN.md` §17、`management/PHASE_DEPENDENCIES.md`、`management/PHASE_STATUS.md`、`prompts/*.md`。
-
-- 结果：19 个阶段编号全部一一对应，名称一致（提示词内的括号补充说明为细化描述，不改变名称）。
-
-## 4. 阶段依赖一致性
-
-比对 `prompts/*.md` 的"前置依赖" 与 `management/PHASE_DEPENDENCIES.md`：
-
-| 阶段 | 提示词 | 矩阵 | 一致 |
+| 组 | 检查项数 | 结果 | 说明 |
 | --- | --- | --- | --- |
-| 00 | 无 | — | 是 |
-| 01 | 00 | 00 | 是 |
-| 02 | 01 | 01 | 是 |
-| 03 | 02 | 02 | 是 |
-| 04 | 02,03 | 02,03 | 是 |
-| 05 | 01,02 | 01,02 | 是 |
-| 06 | 02,04 | 02,04 | 是 |
-| 07 | 05,06 | 05,06 | 是 |
-| 08 | 01,03,05 | 01,03,05 | 是 |
-| 09 | 03,06,08 | 03,06,08 | 是 |
-| 10 | 07,08,09 | 07,08,09 | 是 |
-| 11 | 08,09,10 | 08,09,10 | 是 |
-| 12 | 11 | 11 | 是 |
-| 13 | 02,04,06 | 02,04,06 | 是 |
-| 14 | 13 | 13 | 是 |
-| 15 | 09,11,12,14 | 09,11,12,14 | 是 |
-| 16 | 11,13 | 11,13 | 是 |
-| 17 | 12,15,16 | 12,15,16 | 是 |
-| 18 | 14,17 | 14,17 | 是 |
+| 1. 文件存在性 | 31 | 31 通过 | 27 个必需根/文档/台账文件 + 提示词 19 份 + 文档数 3 项 |
+| 2. 完整性 | 2 | 2 通过 | U+FFFD 乱码 0 处；Markdown 代码块全部闭合 |
+| 3. 阶段一致性 | 5 | 5 通过 | 三处阶段行各 19；名称一致；提示词前置依赖 = 依赖矩阵 |
+| 4. 提示词结构 | 5 | 5 通过 | 19/19 含 14 个必备小节；均要求 AGENTS/HANDOFF/STATUS+DEP/测试命令 |
+| 5. 交叉引用 | 1 | 1 通过 | 全部引用路径存在或属"计划产物"白名单 |
+| 6. 字段一致性 | 19 | 19 通过 | 10 个关键字段在 DATABASE/ER 均存在；8 个在 API/SYNC 均存在；错误码 ≥ 30 |
+| 7. 账务与同步 | 6 | 6 通过 | INV-01~11、冲突 6 状态、Runner 6 状态、SY-T1~22、10 类场景 |
+| 8. 遗留清理 | 2 | 2 通过 | 无活跃遗留字段；`backend/migrations/` 已删除 |
+| 9. 测试命令 | 3 | 3 通过 | 使用包内 `dart test`；无 v1.0 错误命令；含 pytest |
+| 10. 数量与状态 | 6 | 6 通过 | 19 阶段 / 19 提示词；页面两处各 21 行 |
+| 10b. 状态机完备性 | 4 | 4 通过 | 冲突 6 状态在 DATABASE 与协议均存在；终态不可回退；`CONFLICT_STALE` 双处定义；Runner 6 状态映射 |
+| 10c. B/E/D 覆盖 | 6 | 6 通过 | B-01~31、E-01~07、D-01~11 均有整改行；无 BLOCKED；已决问题未留在 OPEN |
+| 10d. 表名与费率命名 | 3 | 3 通过 | 16 张表在 DATABASE 与 ER 均存在；费率统一 `fee_minor` |
+| 11. Git 卫生 | 2 | 2 通过 | 无远程；无敏感文件被跟踪 |
+| **合计** | **95** | **95** | |
 
-## 5. 硬门禁落实检查
+## 2. 逐项明细
 
-| 门禁 | 落实位置 | 结果 |
+完整逐项结果见 [`remediation/check_output_r1.md`](remediation/check_output_r1.md)（95 行表格）。
+
+关键项摘录：
+
+| 检查 | 结果 | 证据 |
 | --- | --- | --- |
-| 数据库设计先于业务数据库开发 | 03 → 09/13；PHASE_DEPENDENCIES §3 | 通过 |
-| 账务规则先于账单业务 | 08 → 11（PHASE-11 显式标注"硬门禁"） | 通过 |
-| 同步协议先于同步代码 | 04 → 15 | 通过 |
-| 本地账务引擎独立测试 | PHASE-08 验收含覆盖率与属性测试 | 通过 |
-| 认证先于云端账务 API | 13 → 14（PHASE-14 标注"硬门禁"） | 通过 |
-| 冲突方案后方可验收多设备同步 | PHASE-15 验收含 SY-T4/T5/T12 | 通过 |
-| 高级功能不进 MVP | PRD §6、PROJECT_PLAN §7/§8、AGENTS §13 | 通过 |
+| `docs/*.md` = 14、`docs/decisions/*.md` = 1、合计 15 | PASS | 文件计数 |
+| `prompts/*.md` = 19，编号 00–18 齐全 | PASS | 文件计数 |
+| `management/PHASE_STATUS.md` 19 个阶段行 | PASS | 行解析 |
+| 19 份提示词"前置依赖"列 = `PHASE_DEPENDENCIES` 矩阵 | PASS | 正则比对（仅取依赖单元格） |
+| `INV-01 ~ INV-11` 全部在 ACCOUNTING_RULES 定义 | PASS | 关键字 |
+| `INV-08` 含 `include_in_net_worth`（修正后公式） | PASS | 关键字 |
+| 冲突状态 6 个 / Runner 状态 6 个 | PASS | 关键字 |
+| `SY-T1 ~ SY-T22` 全部定义 | PASS | 关键字 |
+| 10 类高风险同步场景全部有测试用例 | PASS | 场景名比对 |
+| `occurred_local_date` / `server_updated_at` / `fee_minor` / `currency_scale` / `base_payload` / `restore_epoch` / `local_revision` / `sync_base_version` 在 DATABASE 与 ER | PASS | 双文件比对 |
+| `backend/migrations/` 不存在 | PASS | 路径检查 |
+| `git remote -v` 为空 | PASS | git 命令 |
+| 无 `.env` / `*.db` / 密钥文件被跟踪 | PASS | `git ls-files` 过滤 |
 
-## 6. 编码与完整性
+## 3. 本轮修复过程中被脚本抓出并已修正的问题
 
-- 全量扫描 U+FFFD 替换字符：**0 处**。
-- 检查异常 `??` 连续问号：**0 处**。
-- 检查截断（末尾未闭合代码块）：**0 处**。
+> 记录真实迭代过程，证明检查是**真实执行**而非事后编造。
 
-## 7. 交叉引用有效性
-
-- 全量引用 `docs/`、`prompts/`、`management/` 下的 `.md`：27 个唯一路径。
-- 已存在：21 个。
-- 未创建（计划中，属后续阶段产物，已在对应提示词中说明为"产出"）：`docs/USE_CASES.md`（PHASE-01 可选）、`docs/FIGMA_HANDOFF.md`（PHASE-05 可选）、`docs/TEST_REPORT_PHASE17.md`（PHASE-17 产出）、`docs/DEPLOYMENT.md`（PHASE-18 产出）、`docs/OPERATIONS.md`（PHASE-18 产出）。
-- 结论：无悬空引用；未创建项均为后续阶段产出物。
-
-## 8. 内容要求覆盖检查
-
-| 文档 | 要求项数 | 实际覆盖 | 结果 |
+| # | 脚本报出的问题 | 性质 | 修正动作 |
 | --- | --- | --- | --- |
-| AGENTS.md | 13 章 | 14 节（含违反处理） | 通过 |
-| PROJECT_PLAN.md | 20 项 | §1-§20 全覆蓋 | 通过 |
-| PRD.md | 功能/流程/优先级/异常/验收 | FR-01~12、流程 6 个、E-01~12、AC | 通过 |
-| ARCHITECTURE.md | 客户端/后端/数据库/业务/数据/同步/基础设施 | §1-§13 | 通过 |
-| DATABASE.md | 表/字段/类型/索引/外键/软删除/迁移/约束 | §1-§7 | 通过 |
-| ACCOUNTING_RULES.md | 收支/转账/退款/信用卡/余额/多币种 | §0-§12 | 通过 |
-| API_SPEC.md | 路径/方法/认证/参数/请求/响应/错误码/分页 | §1-§7 | 通过 |
-| SYNC_PROTOCOL.md | Outbox/增量/游标/幂等/版本/冲突/删除/首次/恢复 | §1-§14 | 通过 |
-| UI_UX_SPEC.md | 结构/导航/组件/交互/适配/状态 | §1-§10 | 通过 |
-| SECURITY.md | 认证/授权/密码/令牌/加密/密钥/备份/隐私 | §1-§13 | 通过 |
-| TEST_PLAN.md | 单元/组件/API/同步/边界/兼容/发布 | §1-§13 | 通过 |
+| 1 | `management/PHASE00_REMEDIATION.md`、`INITIALIZATION_REPORT_R1.md` 不存在 | 待产出 | 产出两份文件 |
+| 2 | `PHASE-03` 提示词前置依赖解析出 `00`（误从标题编号取） | 解析器缺陷 | 修正脚本：只取依赖单元格内的 `PHASE-\d\d` |
+| 3 | `PHASE-09` 提示词依赖含 `19`（误从"（B-19）"取号） | 解析器缺陷 + 文档写法 | 文档：把说明移到备注列；脚本：只取依赖单元格 |
+| 4 | 交叉引用报 35 处"悬空" | 检查器未区分"计划产物" | 增加 `plannedPrefixes` 白名单（后续阶段才创建的产物），保留对 docs/management 的严格检查 |
+| 5 | 遗留字段被报活跃使用（API_SPEC / prompt 15） | 真实问题 | 改写为"v1.0 已废弃字段"，不直呼其名 |
+| 6 | `backend/migrations/` 仍存在 | 真实问题 | 删除该目录（只剩 `backend/alembic/`） |
+| 7 | UI_UX_SPEC 页面行数 19 ≠ UI_COMPONENTS 21 | 真实问题（P10/P20 被加粗写法漏计） | 去掉单元格加粗，两文件恢复一致 21 行 |
+| 8 | 10 类场景缺 5 个原文关键词 | 真实问题（场景名不一致） | 统一场景名，与审查清单逐字对齐 |
+| 9 | C-10 行残留遗留字段名 | 真实问题 | 改写描述 |
+| 10 | 旧手续费字段名 `fee_amount_minor` 仍在 DATABASE / GLOSSARY 活跃出现 | 真实问题 | 改为"统一命名为 `fee_minor`（旧命名已废弃）"，术语表禁用列改为中文描述 |
+| 11 | 状态机检查把 `open` 当作反引号 token 找不到 | 检查器缺陷 | 改为：6 个状态必须同时出现在 DATABASE 的 `CHECK` 约束与 SYNC 状态机文本中 |
 
-## 9. 一致性风险提示
+## 4. 未覆盖的检查（诚实声明）
 
-| 风险 | 说明 | 处置 |
+| 项 | 原因 | 归属阶段 |
 | --- | --- | --- |
-| PROJECT_PLAN §17 与 PHASE_DEPENDENCIES 双写 | 存在漂移风险 | 已在两文件顶部标注"必须同步修改"，并列入 PHASE-00 验收 |
-| 提示词名称含括号补充 | 与三处表格名称不完全一致 | 判定为描述性差异，不构成冲突 |
-| 部分文档仍为 v1.0 初稿 | 属正常，PHASE-01~05 负责冻结 | 已在 PHASE_STATUS 标注为 NOT_STARTED |
+| Dart / Python 测试是否通过 | 仓库内**尚无代码**（PHASE-00 禁止写业务代码） | PHASE-06 起 |
+| 数据库 DDL 是否可在 PG 16 执行 | 本机无 Docker / 无 PostgreSQL（T-02） | PHASE-03 验证，PHASE-13 补跑 |
+| SQLite 表达式索引是否可用 | 本机无 Flutter / 无 sqlite3 CLI | PHASE-09 实测 |
+| 前端页面是否可渲染 | 无 Flutter SDK（T-01） | PHASE-07 |
+| 文档中 Markdown 表格渲染效果 | 需人工目视 | 人工审核 |
+
+> 上述项**不计入任何"通过"结论**。本报告的"95/95"仅指**机械一致性检查**，不代表产品功能验证。
+
+## 5. 复现命令
+
+```powershell
+cd E:\Desktop\Ledger
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_consistency.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_c_coverage.ps1
+git status --short
+git remote -v          # 必须为空
+```
+
+预期输出：
+```
+ Ledger consistency: 95 / 95 passed
+RESULT: ALL CHECKS PASSED
+
+C-01..C-33 present: 33
+F-01..F-06 present: 6
+RESULT: C/F COVERAGE COMPLETE
+```

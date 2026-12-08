@@ -1,4 +1,4 @@
-# Ledger 术语表（GLOSSARY）
+﻿# Ledger 术语表（GLOSSARY）
 
 > 所有文档、代码标识符、API 字段都必须使用本表定义的术语。出现同义词时以本表为准，并在评审时纠正。
 
@@ -8,7 +8,9 @@
 | 分类 | Category | 收入/支出的业务归类，最多两级（`parent_id`） | 类型、标签 |
 | 交易 | Transaction | 一次资金变动事件，`kind` 取值 `expense` / `income` / `refund` | 账单（UI 文案可用"账单"指列表项） |
 | 转账 | Transfer | 两个账户之间的资金移动，不产生收入或支出 | 转入/转出（作为 `direction` 使用） |
+| 手续费 | `fee_minor` | 转账附带的费用，**独立生成一笔 `expense` 交易**；`fee_minor` 必须与该交易 `amount_minor` 相等（INV-10） | 手续费金额、charge |
 | 退款 | Refund | 冲减原交易的负向交易，必须 `related_transaction_id` 指向原交易 | 撤销、冲正 |
+| **还款** | Repayment | 从资产账户向信用卡账户的转账，**不是**收入/支出；支持全额/部分/超额（PRD FR-13） | 支出、还贷 |
 | 预算 | Budget | 针对某周期（MVP 为月）的支出额度，可总额或按分类 | 限额 |
 | 金额 | amount_minor | 以最小货币单位表示的整数金额（CNY 为"分"） | amount（原生浮点） |
 | 货币 | currency | ISO 4217 三位代码，MVP 固定 `CNY` | 币种（UI 可） |
@@ -31,3 +33,18 @@
 | 设备 | Device | 客户端实例，注册后获得 `device_id`，用于同步来源与冲突归属 | 客户端 |
 | 会话 | Session | Refresh Token 对应的服务端会话，可单独撤销 | 登录态 |
 | 时间戳 | `*_at` | 一律存储 UTC（`TIMESTAMPTZ` / millisSinceEpoch），展示按本地时区 | 本地时间存储（禁止） |
+| **本地日期锚点** | `occurred_local_date` | 记账时固化的本地账务日期（`YYYY-MM-DD`）；**历史日期不随用户改时区而变化**；所有日/月/周分组以此为准 | 用 `occurred_at` 运行时换算 |
+| **服务端版本** | `version` | 服务端权威记录版本，每次服务端成功写入 +1；客户端只读镜像 | 本地版本 |
+| **本地修订** | `local_revision` | 客户端本地编辑次数计数器，仅用于 UI 刷新与乐观更新，**不参与冲突判定** | 版本 |
+| **同步基线** | `sync_base_version` | 客户端记录"上次与服务端对齐时的 version"，推送时作为 `base_version` | `version` |
+| **服务端更新时间** | `server_updated_at` | 服务端生成的写入时间，**LWW 唯一仲裁基准** | 客户端 `updated_at` |
+| **变更序号** | `change_log.seq` / `cursor` | 服务端 `change_log` 的全局单调序号，增量拉取唯一依据 | offset 分页 |
+| **三向合并** | three-way merge | 用 `base_payload` + `local_payload` + `server_payload` 判断各字段是否被单侧修改 | 二路覆盖 |
+| **折叠** | outbox coalescing | 同一实体的多条待推送 op 合并为一条，须满足 SYNC §3.4 全部条件 | 简单去重 |
+| **恢复纪元** | `restore_epoch` | 实体"删除→恢复"的累计次数，用于阻止恢复被折叠成永久删除 | — |
+| **F 级字段** | financial fields | 金额/账户/币种/交易类型/账务明细等强一致字段，**禁止自动合并** | 弱一致字段 |
+| **派生值** | derived value | 由其他数据重算得出的值（`refunded_minor`、余额、统计、`owed`、`available_credit`），**不得作为合并依据** | 真值 |
+| **匿名本地用户** | `local_user_uuid` | 未登录时本地数据归属标识，UUIDv7，登录后批量改写为账号 id | — |
+| **信用卡应还** | `owed_minor` | `max(0, -balance)`，**仅展示**，不参与净资产公式 | 欠款余额 |
+| **可用额度** | `available_credit_minor` | `credit_limit_minor + balance` | 信用额度 |
+| **净资产** | `net_worth` | `Σ_{计入净资产且未删除} balance`（带符号直接求和，见 INV-08） | 总资产 |

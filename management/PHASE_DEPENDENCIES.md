@@ -16,7 +16,7 @@
 | PHASE-06 | 工程脚手架 | 02, 04 | 代码起点 |
 | PHASE-07 | Flutter 应用外壳 | 05, 06 | |
 | PHASE-08 | 账务引擎 | 01, 03, 05 | 纯 Dart，可与 07 并行 |
-| PHASE-09 | 本地数据库 | 03, 06, 08 | |
+| PHASE-09 | 本地数据库 | 03, 06, 07, 08 | **07 为 v1.0 漏项**（B-19）：平台目录与 DI 组合根由 07 建立，数据库装配需挂载其中 |
 | PHASE-10 | 账户与分类 | 07, 08, 09 | |
 | PHASE-11 | 交易管理 | 08, 09, 10 | |
 | PHASE-12 | 首页/预算/统计 | 11 | |
@@ -66,3 +66,21 @@
 1. 在 `management/DECISION_LOG.md` 记录原因；
 2. 同步修改本文件、`docs/PROJECT_PLAN.md` 第 17/18 节、相关阶段提示词的"前置依赖"；
 3. 通过人工确认后生效。
+
+## 6. 设备管理职责划分（D-11 / DL-08，**不新增独立阶段**）
+
+| 归属阶段 | 职责 | 交付物 |
+| --- | --- | --- |
+| **PHASE-07** | 设备管理**页面壳**（P20）：页面路由、列表骨架、空态/加载/错误态、移除二次确认交互（无真实数据） | `presentation/pages/settings/device_management_page.dart` + 路由 |
+| **PHASE-13** | 设备**数据 API**：`GET /devices`、`DELETE /devices/{device_id}`；请求携带 `X-Device-Id` 校验；撤销后返回 `403 DEVICE_REVOKED` | `backend/app/api/v1/devices.py`、`services/device_service.py` |
+| **PHASE-15** | 设备管理**端到端**：客户端接入设备 API；会话撤销同步语义；被撤销设备的本地行为（`suspended`、保留 Outbox、重新登录推送）；E2E 用例 SY-T19 | `application/sync/`、`presentation/pages/settings/`、`tests/e2e/` |
+
+> **不要**把它做成 PHASE-19。UI、API、会话撤销分属 07/13/15，职责边界以上表为准。
+
+## 7. 同步协议与设备的交叉依赖
+
+| 事项 | 依赖 | 说明 |
+| --- | --- | --- |
+| `sync_conflicts.device_id` / `resolved_by_device_id` | PHASE-13（devices 表 FK） | 冲突归属依赖设备登记 |
+| `change_log.device_id` | PHASE-13 | 变更来源 |
+| 设备撤销后的 `suspended` | PHASE-15 | SYNC_PROTOCOL §11.5 |

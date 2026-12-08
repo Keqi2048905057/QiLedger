@@ -1,0 +1,89 @@
+# ─────────────────────────────────────────────────────────────
+# Ledger .gitignore
+# 规则：构建产物、依赖缓存、本地数据库、密钥与凭据一律不入库。
+# ─────────────────────────────────────────────────────────────
+
+# ---- 密钥与凭据（SECURITY §6：只允许 .env.example 入库） ----
+.env
+.env.*
+!.env.example
+deploy/env/*.env
+deploy/env/*.env.*
+!deploy/env/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+credentials/
+*.secret
+!*.secret.example
+
+# ---- 数据库文件（本地 SQLite，禁止共享/入库） ----
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.db.bak
+*.db.corrupt
+
+# ---- 构建产物 ----
+build/
+client/build/
+**/build/
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+*.g.dart.bak
+coverage/
+lcov.info
+*.iml
+.appdata/
+
+# ---- Flutter / Dart ----
+client/apps/ledger_app/.flutter-plugins*
+**/pubspec_overrides.yaml.local
+.generated/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- Node ----
+node_modules/
+pnpm-lock.yaml.bak
+
+# ---- IDE / OS ----
+.vscode/*
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---- 测试与过程产物 ----
+writeups/**/logs/
+writeups/**/screenshots/*.tmp
+test-results/
+playwright-report/
+artifacts/
+*.log
+!*.log.example
+
+# ---- 本地导出/备份文件（含个人财务数据） ----
+exports/
+backups/
+*.ledgerbackup

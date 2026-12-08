@@ -18,14 +18,14 @@
 | 16 | 1.files | docs/OPEN_QUESTIONS.md | PASS | size=10262 |
 | 17 | 1.files | docs/GLOSSARY.md | PASS | size=5728 |
 | 18 | 1.files | docs/decisions/ADR-001-TECH-STACK.md | PASS | size=8046 |
-| 19 | 1.files | management/PHASE_STATUS.md | PASS | size=8376 |
+| 19 | 1.files | management/PHASE_STATUS.md | PASS | size=8384 |
 | 20 | 1.files | management/PHASE_DEPENDENCIES.md | PASS | size=4074 |
-| 21 | 1.files | management/CHANGELOG.md | PASS | size=7499 |
+| 21 | 1.files | management/CHANGELOG.md | PASS | size=7502 |
 | 22 | 1.files | management/HANDOFF_TEMPLATE.md | PASS | size=3265 |
 | 23 | 1.files | management/DECISION_LOG.md | PASS | size=9092 |
 | 24 | 1.files | management/INITIALIZATION_CHECK.md | PASS | size=6608 |
 | 25 | 1.files | management/PHASE00_REMEDIATION.md | PASS | size=20719 |
-| 26 | 1.files | management/INITIALIZATION_REPORT_R1.md | PASS | size=14062 |
+| 26 | 1.files | management/INITIALIZATION_REPORT_R1.md | PASS | size=14082 |
 | 27 | 1.files | prompts/*.md count == 19 | PASS | count=19 |
 | 28 | 1.files | docs/*.md count == 14 | PASS | count=14 |
 | 29 | 1.files | docs/decisions/*.md count == 1 | PASS | count=1 |

@@ -1,4 +1,4 @@
-# 变更日志（CHANGELOG）
+﻿# 变更日志（CHANGELOG）
 
 格式参考 Keep a Changelog；阶段条目由执行 Agent 追加，**不得删改历史条目**。
 
@@ -10,7 +10,7 @@
 
 **新增**
 
-- `scripts/check_consistency.ps1`：82 项机械一致性检查（文件数、阶段一致、提示词结构、交叉引用、字段一致、不变量与状态机、遗留清理、测试命令、数量、Git 卫生）。
+- `scripts/check_consistency.ps1`：97 项机械一致性检查（文件数、阶段一致、提示词结构、交叉引用、字段一致、不变量与状态机、遗留清理、测试命令、数量、Git 卫生）。
 - `scripts/check_c_coverage.ps1`：C-01~C-33 与 F-01~F-06 覆盖检查。
 - `.gitignore`：排除密钥、`.env`、本地数据库、构建产物、导出/备份文件。
 - `management/PHASE00_REMEDIATION.md`：B-01~B-31、E-01~E-07、D-01~D-11 逐条整改记录。
@@ -58,7 +58,7 @@
 
 **验证**
 
-- `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_consistency.ps1` → **82 / 82 通过**。
+- `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_consistency.ps1` → **97 / 97 通过**。
 - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_c_coverage.ps1` → **C 33/33、F 6/6 全覆盖**。
 - `git remote -v` 为空；`git ls-files` 无敏感文件。
 

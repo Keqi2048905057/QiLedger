@@ -1,4 +1,4 @@
-# PHASE-00-R1 整改总报告（INITIALIZATION_REPORT_R1）
+﻿# PHASE-00-R1 整改总报告（INITIALIZATION_REPORT_R1）
 
 | 项目 | 内容 |
 | --- | --- |
@@ -7,7 +7,7 @@
 | 阶段类型 | 管理（PHASE-00 的整改轮，**不是新功能开发阶段**） |
 | 整改前基线 | Git commit `3e472bb`（61 个文件，无远程仓库） |
 | 阶段状态 | **REVIEW_REQUIRED**（B/E 类全部修复并通过机械复验，等待人工最终审核） |
-| 是否可以提交用户审核 | **可以**（B 类 31/31、E 类 7/7 全部实际修改；机械检查 82/82；无 BLOCKED 项） |
+| 是否可以提交用户审核 | **可以**（B 类 31/31、E 类 7/7 全部实际修改；机械检查 97/97；无 BLOCKED 项） |
 | 是否进入 PHASE-01 | **否**，必须由人工批准后另行发起 |
 
 ---
@@ -23,7 +23,7 @@ PHASE-00 经独立审查被判定为 REVIEW_REQUIRED，发现 31 项必须修改
 3. **账务与同步核心重写**：`SYNC_PROTOCOL.md` 升级到 v2.0（双版本计数器、`change_log.seq` 游标、完整五类报文、三向合并、F/S/W/M 字段分级、Outbox 折叠矩阵、统一冲突状态机、匿名合并、设备撤销保护）；`ACCOUNTING_RULES.md` 修正 INV-08 并新增 INV-09/INV-10、本地日期锚点、DST 规则、单币种强制校验。
 4. **数据库与平台设计**：`DATABASE.md` v2.0 补齐客户端字段级 DDL（9 张表）、`server_updated_at`、时间锚点四字段、币种量纲、循环外键与手续费一致性；Windows 数据目录改 `%LOCALAPPDATA%`、WAL 安全备份、单实例写入、加密真实边界。
 5. **工程与文档规范**：统一 `backend/alembic/`（删除 `backend/migrations/`）、Flutter pub workspace、逐包测试命令；19 份提示词全部按 17 段结构重写（含 §0 开卷确认、必读文档、测试要求、交接单要求）。
-6. **机械复验**：新增 `scripts/check_consistency.ps1`（82 项）与 `scripts/check_c_coverage.ps1`（C/F 覆盖），真实运行并逐轮修复被发现的问题。
+6. **机械复验**：新增 `scripts/check_consistency.ps1`（97 项）与 `scripts/check_c_coverage.ps1`（C/F 覆盖），真实运行并逐轮修复被发现的问题。
 
 ## 2. 整改前后对比
 
@@ -98,7 +98,7 @@ PHASE-00 经独立审查被判定为 REVIEW_REQUIRED，发现 31 项必须修改
 ### 4.1 机械一致性检查
 
 ```text
-Ledger consistency: 82 / 82 passed
+Ledger consistency: 97 / 97 passed
 RESULT: ALL CHECKS PASSED
 ```
 
@@ -115,7 +115,7 @@ RESULT: C/F COVERAGE COMPLETE
 
 ### 4.3 迭代修复记录
 
-复验过程中脚本抓到 9 个问题（解析器缺陷 2 个、真实文档问题 7 个），全部修复后重跑至 82/82。详见 `INITIALIZATION_CHECK.md` §3。
+复验过程中脚本累计抓到 11 个问题（解析器/检查器缺陷 4 个、真实文档问题 7 个），全部修复后重跑至 97/97。详见 `INITIALIZATION_CHECK.md` §3。
 
 ## 5. 未验证事项（诚实声明）
 
@@ -129,7 +129,7 @@ RESULT: C/F COVERAGE COMPLETE
 | PostgreSQL 16 支持周期与运维成本 | 需部署环境 | PHASE-18（D-01 强制） |
 | 审查报告原文归档 | 报告正文未随任务书进入工作区 | 建议人工补充（见 `PHASE00_REMEDIATION.md` §0） |
 
-> 以上**均未被标记为通过**，也未计入"82/82"。
+> 以上**均未被标记为通过**，也未计入"97/97"。
 
 ## 6. 遗留风险与建议
 
@@ -159,7 +159,7 @@ RESULT: C/F COVERAGE COMPLETE
 | 文件 | 说明 |
 | --- | --- |
 | `.gitignore` | 忽略密钥/构建产物/本地数据库/导出文件 |
-| `scripts/check_consistency.ps1` | 82 项机械一致性检查 |
+| `scripts/check_consistency.ps1` | 97 项机械一致性检查 |
 | `scripts/check_c_coverage.ps1` | C/F 类覆盖检查 |
 | `management/PHASE00_REMEDIATION.md` | B/E 类逐条整改记录 |
 | `management/INITIALIZATION_REPORT_R1.md` | 本报告 |
